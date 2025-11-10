@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azorte E-Commerce Portal</title>
+    <style>
+        /* ---- Basic layout ---- */
+        * { box-sizing: border-box; margin:0; padding:0; }
+        body { font-family: Arial, sans-serif; background:#080b24; color:#333; }
+        header { background:#333; color:#fff; padding:1rem; }
+        nav ul { list-style:none; display:flex; gap:1rem; }
+        nav a { color:#dbd8e4; text-decoration:none; }
+        nav a:hover { text-decoration:underline; }
+        main { padding:2rem; max-width:900px; margin:auto; background:#fff; min-height:70vh; }
+        footer { text-align:center; padding:1rem; background:#333; color:#fff; margin-top:2rem; }
+
+        /* ---- Forms ---- */
+        form { display:grid; gap:0.8rem; max-width:400px; margin-top:1rem; }
+        label { font-weight:bold; }
+        input { padding:0.5rem; width:100%; }
+        button { padding:0.6rem; background:#090a0a; color:#fff; border:none; cursor:pointer; }
+        button:hover { background:#03080e; }
+        .error { color:red; font-size:0.9rem; }
+
+        /* ---- Dashboard sections ---- */
+        .section { margin-top:2rem; border-top:1px solid #ddd; padding-top:1rem; }
+        .section h3 { margin-bottom:0.5rem; }
+        ul { margin-left:1.5rem; }
+
+        /* ---- Page visibility ---- */
+        .page { display:none; }
+        .page.active { display:block; }
+    </style>
+</head>
+<body>
+
+<header>
+    <nav>
+        <ul>
+            <li><a href="#" data-page="home">Home</a></li>
+            <li><a href="#" data-page="products">Products</a></li>
+            <li><a href="#" data-page="contact">Contact Us</a></li>
+            <li><a href="#" data-page="about">About Us</a></li>
+            <li><a href="#" data-page="register">Register</a></li>
+            <li><a href="#" data-page="login">Login</a></li>
+            <li><a href="#" data-page="dashboard" id="dashLink" style="display:none;">Dashboard</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main>
+
+    <!-- ==== HOME ==== -->
+    <section id="home" class="page active">
+        <h1>Welcome to Our Azorte</h1>
+        <p>Browse products, register or login to start shopping!</p>
+    </section>
+
+    <!-- ==== PRODUCTS ==== -->
+    <section id="products" class="page">
+        <h1>Our Products</h1>
+        <ul>
+            <li>Blue Polo Shirt – $10 <button class="add-wish">Add to Wishlist</button></li>
+            <li>Air Jordan Sneakers – $20 <button class="add-wish">Add to Wishlist</button></li>
+            <li>Green Cargo Pant – $30 <button class="add-wish">Add to Wishlist</button></li>
+        </ul>
+    </section>
+
+    <!-- ==== CONTACT ==== -->
+    <section id="contact" class="page">
+        <h1>Contact Us</h1>
+        <p>Email: support@Azorte.com</p>
+        <p>Phone: 123-456-7890</p>
+    </section>
+
+    <!-- ==== ABOUT ==== -->
+    <section id="about" class="page">
+        <h1>About Us</h1>
+        <p>Azorte is a game changer in fashion industry .</p>
+    </section>
+
+    <!-- ==== REGISTER ==== -->
+    <section id="register" class="page">
+        <h1>User Registration</h1>
+        <form id="regForm">
+            <label>Name</label>
+            <input type="text" id="regName" required>
+            <div class="error" id="nameErr"></div>
+
+            <label>Email</label>
+            <input type="email" id="regEmail" required>
+            <div class="error" id="emailErr"></div>
+
+            <label>Password (min 6 chars)</label>
+            <input type="password" id="regPass" required>
+            <div class="error" id="passErr"></div>
+
+            <label>Confirm Password</label>
+            <input type="password" id="regConfirm" required>
+            <div class="error" id="confirmErr"></div>
+
+            <button type="submit">Register</button>
+        </form>
+    </section>
+
+    <!-- ==== LOGIN ==== -->
+    <section id="login" class="page">
+        <h1>User Login</h1>
+        <form id="loginForm">
+            <label>Email</label>
+            <input type="email" id="loginEmail" required>
+            <div class="error" id="loginEmailErr"></div>
+
+            <label>Password</label>
+            <input type="password" id="loginPass" required>
+            <div class="error" id="loginPassErr"></div>
+
+            <button type="submit">Login</button>
+        </form>
+    </section>
+
+    <!-- ==== DASHBOARD ==== -->
+    <section id="dashboard" class="page">
+        <h1>User Dashboard</h1>
+
+        <div class="section">
+            <h3>Orders List</h3>
+            <ul id="ordersList">
+                <li>Order #1001 – $30 – Delivered</li>
+                <li>Order #1002 – $20 – Shipped</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h3>Wishlist</h3>
+            <ul id="wishlist"></ul>
+        </div>
+
+        <div class="section">
+            <h3>Comments & Reviews</h3>
+            <textarea placeholder="Write a review..." id="reviewText" rows="3"></textarea>
+            <button id="postReview">Post Review</button>
+            <ul id="reviewsList"></ul>
+        </div>
+
+        <div class="section">
+            <h3>Customer Care</h3>
+            <p>Call: 123-456-7890 | Email: support@Azorte.com</p>
+        </div>
+
+        <div class="section">
+            <h3>Reporting Options</h3>
+            <button id="reportIssue">Report an Issue</button>
+        </div>
+    </section>
+
+</main>
+
+
+
+<script>
+/* ---------- Page Navigation ---------- */
+const pages = document.querySelectorAll('.page');
+const navLinks = document.querySelectorAll('nav a[data-page]');
+navLinks.forEach(link => {
+    link.addEventListener('click', e => {
+        e.preventDefault();
+        const target = link.dataset.page;
+        pages.forEach(p => p.classList.remove('active'));
+        document.getElementById(target).classList.add('active');
+    });
+});
+
+/* ---------- Registration Validation ---------- */
+const regForm = document.getElementById('regForm');
+regForm.addEventListener('submit', e => {
+    e.preventDefault();
+    clearErrors();
+
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const pass = document.getElementById('regPass').value;
+    const confirm = document.getElementById('regConfirm').value;
+
+    let valid = true;
+
+    if (!name) { showError('nameErr', 'Name is required'); valid = false; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('emailErr', 'Invalid email'); valid = false; }
+    if (pass.length < 6) { showError('passErr', 'Password must be ≥6 chars'); valid = false; }
+    if (pass !== confirm) { showError('confirmErr', 'Passwords do not match'); valid = false; }
+
+    if (valid) {
+        localStorage.setItem('userEmail', email);
+        localStorage.setItem('userPass', pass);
+        alert('Registration successful! Please login.');
+        showPage('login');
+    }
+});
+
+/* ---------- Login Validation ---------- */
+const loginForm = document.getElementById('loginForm');
+loginForm.addEventListener('submit', e => {
+    e.preventDefault();
+    clearErrors();
+
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPass').value;
+
+    const savedEmail = localStorage.getItem('userEmail');
+    const savedPass = localStorage.getItem('userPass');
+
+    if (email !== savedEmail) { showError('loginEmailErr', 'Email not registered'); return; }
+    if (pass !== savedPass) { showError('loginPassErr', 'Incorrect password'); return; }
+
+    document.getElementById('dashLink').style.display = 'inline';
+    alert('Login successful!');
+    showPage('dashboard');
+});
+
+/* ---------- Helper functions ---------- */
+function showError(id, msg) {
+    document.getElementById(id).textContent = msg;
+}
+function clearErrors() {
+    document.querySelectorAll('.error').forEach(el => el.textContent = '');
+}
+function showPage(id) {
+    pages.forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+/* ---------- Wishlist ---------- */
+document.querySelectorAll('.add-wish').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const product = btn.parentElement.firstChild.textContent.trim();
+        const list = document.getElementById('wishlist');
+        if (!list.innerHTML.includes(product)) {
+            const li = document.createElement('li');
+            li.textContent = product;
+            list.appendChild(li);
+        }
+    });
+});
+
+/* ---------- Reviews ---------- */
+document.getElementById('postReview').addEventListener('click', () => {
+    const txt = document.getElementById('reviewText').value.trim();
+    if (txt) {
+        const ul = document.getElementById('reviewsList');
+        const li = document.createElement('li');
+        li.textContent = txt;
+        ul.appendChild(li);
+        document.getElementById('reviewText').value = '';
+    }
+});
+
+/* ---------- Reporting (demo) ---------- */
+document.getElementById('reportIssue').addEventListener('click', () => {
+    alert('Issue reported – our team will contact you soon.');
+});
+</script>
+
+</body>
+</html>
